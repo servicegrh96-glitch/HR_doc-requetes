@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f766e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <title>إدراج طلب وثائق جديد</title>
+    <style>
+        :root {
+            --bg-app: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f8fafc;
+            --bg-muted: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            --border-light: #e2e8f0;
+            --primary: #0f766e;
+            --primary-soft: #ccfbf1;
+            --primary-text: #115e59;
+            --red-soft: #fee2e2;
+            --red-text: #991b1b;
+            --green-soft: #dcfce7;
+            --green-text: #166534;
+            --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.08);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-xl: 20px;
+            --font-sans: "Segoe UI", Tahoma, Arial, "Noto Sans Arabic", sans-serif;
+        }
+        [data-theme="dark"] {
+            --bg-app: #0b1220;
+            --bg-surface: #111827;
+            --bg-subtle: #162033;
+            --bg-muted: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --border-light: #1f2937;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        button, input, select { font-family: inherit; color: inherit; }
+        button { cursor: pointer; }
+        .page-wrap {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 28px 16px 48px;
+        }
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            position: relative;
+        }
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0; right: 0; left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), #0ea5e9, #2563eb);
+        }
+        .card-header {
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--border-light);
+            background: var(--bg-subtle);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .card-title { font-size: 1.12rem; font-weight: 800; }
+        .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 8px 14px; border-radius: var(--radius-sm); border: 1px solid transparent;
+            font-size: 0.86rem; font-weight: 700; white-space: nowrap;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #0d9488);
+            color: #ffffff;
+        }
+        .btn-outline {
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+        .btn-subtle {
+            background: var(--bg-muted);
+            color: var(--text-secondary);
+            border-color: var(--border-light);
+        }
+        .btn-sm { padding: 5px 11px; font-size: 0.78rem; }
+        .form-body { padding: 22px; }
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+        @media (max-width: 720px) { .form-row { grid-template-columns: 1fr; } }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group label { font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); }
+        .form-control, .select-control {
+            width: 100%; padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-surface);
+            font-size: 0.9rem;
+        }
+        .docs-toolbar {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 8px; font-size: 0.82rem; color: var(--text-muted);
+        }
+        .docs-checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+            gap: 10px;
+            background: var(--bg-subtle);
+            padding: 14px;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+        }
+        .checkbox-line {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            font-size: 0.86rem; font-weight: 700; cursor: pointer; user-select: none;
+            padding: 9px 12px; border-radius: var(--radius-sm);
+            background: var(--bg-surface); border: 1px solid var(--border-light);
+        }
+        .checkbox-line.is-checked {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+            color: var(--primary-text);
+        }
+        .checkbox-left { display: flex; align-items: center; gap: 9px; }
+        .checkbox-line input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); }
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 16px;
+        }
+        @media (max-width: 720px) { .bottom-grid { grid-template-columns: 1fr; } }
+        .chips-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+        .badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+            background: var(--bg-muted); border: 1px solid var(--border-color);
+        }
+        .alert-banner {
+            padding: 10px 14px; border-radius: var(--radius-sm);
+            font-size: 0.85rem; font-weight: 700; display: none; margin-bottom: 14px;
+        }
+        .alert-banner.show { display: block; }
+        .alert-banner.error { background: var(--red-soft); color: var(--red-text); }
+        .alert-banner.success { background: var(--green-soft); color: var(--green-text); }
+    </style>
+</head>
+<body>
+    <div class="page-wrap">
+        <section class="card" id="form-card">
+            <div class="card-header">
+                <h1 class="card-title" id="form-title">إدراج طلب وثائق جديد</h1>
+                <div class="header-actions">
+                    <button type="button" class="btn btn-outline btn-sm" id="btn-theme">الوضع الليلي</button>
+                    <button type="button" class="btn btn-subtle btn-sm" id="btn-reset-form">إفراغ</button>
+                </div>
+            </div>
+
+            <form id="docs-doc-request-form" class="form-body" novalidate>
+                <div class="alert-banner error" id="form-error"></div>
+                <div class="alert-banner success" id="form-success"></div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="input-worker">اسم العامل *</label>
+                        <input type="text" id="input-worker" class="form-control" list="docs-workers-datalist" placeholder="أدخل اسم العامل..." required>
+                        <datalist id="docs-workers-datalist"></datalist>
+                    </div>
+                    <div class="form-group">
+                        <label for="input-date">تاريخ الطلب *</label>
+                        <input type="date" id="input-date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="input-status">حالة الطلب</label>
+                        <select id="input-status" class="select-control">
+                            <option value="قيد المعالجة">قيد المعالجة</option>
+                            <option value="جاهزة للتسليم">جاهزة للتسليم</option>
+                            <option value="مسلمة">مسلمة</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top:16px;">
+                    <div class="docs-toolbar">
+                        <label style="margin:0;">الوثائق المطلوبة</label>
+                        <div style="display:flex;gap:6px;">
+                            <button type="button" class="btn btn-subtle btn-sm" id="btn-select-all">تحديد الكل</button>
+                            <button type="button" class="btn btn-subtle btn-sm" id="btn-clear-docs">إلغاء</button>
+                        </div>
+                    </div>
+                    <div class="docs-checkbox-grid">
+                        <label class="checkbox-line"><span class="checkbox-left"><input type="checkbox" class="doc-cb" value="ATS"><span>ATS</span></span></label>
+                        <label class="checkbox-line"><span class="checkbox-left"><input type="checkbox" class="doc-cb" value="Attestation de travail"><span>Attestation de travail</span></span></label>
+                        <label class="checkbox-line"><span class="checkbox-left"><input type="checkbox" class="doc-cb" value="Certificat de travail"><span>Certificat de travail</span></span></label>
+                        <label class="checkbox-line"><span class="checkbox-left"><input type="checkbox" class="doc-cb" value="Fiche de paie"><span>Fiche de paie</span></span></label>
+                        <label class="checkbox-line"><span class="checkbox-left"><input type="checkbox" class="doc-cb" value="Déclaration d'accident du travail"><span>Déclaration d'accident du travail</span></span></label>
+                        <label class="checkbox-line"><span class="checkbox-left"><input type="checkbox" class="doc-cb" value="Relevé des émoluments"><span>Relevé des émoluments</span></span></label>
+                        <label class="checkbox-line"><span class="checkbox-left"><input type="checkbox" class="doc-cb" value="Attestation de travail CNR"><span>Attestation de travail CNR</span></span></label>
+                        <label class="checkbox-line"><span class="checkbox-left"><input type="checkbox" class="doc-cb" value="Attestation de salaire CNR"><span>Attestation de salaire CNR</span></span></label>
+                    </div>
+                </div>
+
+                <div class="bottom-grid">
+                    <div class="form-group">
+                        <label for="input-custom-doc">إضافة وثيقة مخصصة</label>
+                        <div style="display:flex;gap:8px;">
+                            <input type="text" id="input-custom-doc" class="form-control" placeholder="اكتب اسم وثيقة أخرى...">
+                            <button type="button" class="btn btn-outline" id="btn-add-custom">إضافة</button>
+                        </div>
+                        <div id="custom-chips" class="chips-bar"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="docs-input-notes">ملاحظات الطلب</label>
+                        <input type="text" id="docs-input-notes" class="form-control" placeholder="مثال: ملف البنك، السكن، الضمان الاجتماعي...">
+                    </div>
+                </div>
+
+                <div style="margin-top:18px;display:flex;gap:8px;">
+                    <button type="submit" class="btn btn-primary" id="btn-submit" style="flex:1;">حفظ طلب الوثائق</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+            const STORAGE_KEY = "hr_standalone_doc_requests_v1";
+            const THEME_KEY = "hr_doc_requests_theme_v1";
+            let customDocsDraft = [];
+
+            function getTodayStr() {
+                const n = new Date();
+                return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+            }
+
+            function escapeHtml(v) {
+                return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+            }
+
+            function applyTheme(theme) {
+                const isDark = theme === "dark";
+                document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+                document.getElementById("btn-theme").textContent = isDark ? "الوضع النهاري" : "الوضع الليلي";
+                try { localStorage.setItem(THEME_KEY, isDark ? "dark" : "light"); } catch (_) {}
+            }
+
+            function loadRequests() {
+                try {
+                    const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+                    return Array.isArray(p) ? p : [];
+                } catch (_) { return []; }
+            }
+
+            function refreshWorkersDatalist() {
+                const list = loadRequests();
+                const workers = Array.from(new Set(list.map(r => r && r.workerName).filter(Boolean))).sort((a, b) => a.localeCompare(b, "ar"));
+                document.getElementById("docs-workers-datalist").innerHTML = workers.map(w => `<option value="${escapeHtml(w)}"></option>`).join("");
+            }
+
+            function syncCheckboxStyles() {
+                document.querySelectorAll(".doc-cb").forEach(cb => cb.closest(".checkbox-line")?.classList.toggle("is-checked", cb.checked));
+            }
+
+            function renderCustomChips() {
+                document.getElementById("custom-chips").innerHTML = customDocsDraft.map((d, i) =>
+                    `<span class="badge">${escapeHtml(d)} <button type="button" data-rm="${i}" style="border:none;background:transparent;color:var(--red-text);font-weight:800;">×</button></span>`
+                ).join("");
+            }
+
+            function setBanner(id, msg) {
+                const el = document.getElementById(id);
+                el.textContent = msg || "";
+                el.classList.toggle("show", Boolean(msg));
+            }
+
+            function resetForm() {
+                customDocsDraft = [];
+                document.getElementById("input-worker").value = "";
+                document.getElementById("input-date").value = getTodayStr();
+                document.getElementById("input-status").value = "قيد المعالجة";
+                document.getElementById("input-custom-doc").value = "";
+                document.getElementById("docs-input-notes").value = "";
+                document.querySelectorAll(".doc-cb").forEach(cb => { cb.checked = false; });
+                syncCheckboxStyles();
+                renderCustomChips();
+                setBanner("form-error", "");
+            }
+
+            try {
+                const saved = localStorage.getItem(THEME_KEY);
+                if (saved) applyTheme(saved);
+            } catch (_) {}
+
+            document.getElementById("input-date").value = getTodayStr();
+            refreshWorkersDatalist();
+
+            document.getElementById("btn-theme").addEventListener("click", () => {
+                applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+            });
+
+            document.querySelectorAll(".doc-cb").forEach(cb => cb.addEventListener("change", syncCheckboxStyles));
+            document.getElementById("btn-select-all").addEventListener("click", () => {
+                document.querySelectorAll(".doc-cb").forEach(cb => { cb.checked = true; });
+                syncCheckboxStyles();
+            });
+            document.getElementById("btn-clear-docs").addEventListener("click", () => {
+                document.querySelectorAll(".doc-cb").forEach(cb => { cb.checked = false; });
+                syncCheckboxStyles();
+            });
+
+            document.getElementById("btn-add-custom").addEventListener("click", () => {
+                const input = document.getElementById("input-custom-doc");
+                const val = input.value.trim();
+                if (!val) return;
+                if (!customDocsDraft.includes(val)) {
+                    customDocsDraft.push(val);
+                    renderCustomChips();
+                }
+                input.value = "";
+                input.focus();
+            });
+
+            document.getElementById("custom-chips").addEventListener("click", e => {
+                const btn = e.target.closest("button[data-rm]");
+                if (!btn) return;
+                customDocsDraft.splice(Number(btn.dataset.rm), 1);
+                renderCustomChips();
+            });
+
+            document.getElementById("btn-reset-form").addEventListener("click", () => {
+                resetForm();
+                setBanner("form-success", "");
+            });
+
+            document.getElementById("docs-doc-request-form").addEventListener("submit", e => {
+                e.preventDefault();
+                setBanner("form-error", "");
+                setBanner("form-success", "");
+
+                const workerName = document.getElementById("input-worker").value.trim();
+                const requestDate = document.getElementById("input-date").value || getTodayStr();
+                const status = document.getElementById("input-status").value;
+                const notes = document.getElementById("docs-input-notes").value.trim();
+                const typedCustom = document.getElementById("input-custom-doc").value.trim();
+                if (typedCustom && !customDocsDraft.includes(typedCustom)) customDocsDraft.push(typedCustom);
+
+                const checkedDocs = Array.from(document.querySelectorAll(".doc-cb")).filter(cb => cb.checked).map(cb => cb.value);
+                const documents = Array.from(new Set([...checkedDocs, ...customDocsDraft]));
+
+                if (!workerName) {
+                    setBanner("form-error", "يرجى إدخال اسم العامل.");
+                    return;
+                }
+                if (!documents.length) {
+                    setBanner("form-error", "يرجى اختيار وثيقة واحدة على الأقل أو إضافة وثيقة مخصصة.");
+                    return;
+                }
+
+                const list = loadRequests();
+                list.unshift({
+                    id: "doc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+                    workerName,
+                    documents,
+                    requestDate,
+                    status,
+                    notes,
+                    createdAt: new Date().toISOString()
+                });
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+                refreshWorkersDatalist();
+                resetForm();
+                setBanner("form-success", "تم تسجيل طلب الوثائق بنجاح.");
+            });
+        })();
+    </script>
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./sw.js").catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>
