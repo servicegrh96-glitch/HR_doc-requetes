@@ -242,6 +242,19 @@
 
                 <div style="margin-top:18px;display:flex;gap:8px;">
                     <button type="submit" class="btn btn-primary" id="btn-submit" style="flex:1;">حفظ طلب الوثائق</button>
+                    fetch("https://script.google.com/macros/s/AKfycbyCMhA_69IwFLhePdSlx4WT7Q4CzCxMlj8Pmh5nfTmVqrMpc5xzZrWN_vk-VF-Baq2z/exec", {
+  method: "POST",
+  mode: "no-cors",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    id: "doc_" + Date.now(),
+    workerName: workerNameValue,
+    documents: selectedDocsArray,
+    requestDate: requestDateValue,
+    status: "قيد المعالجة",
+    notes: notesValue
+  })
+});
                 </div>
             </form>
         </section>
